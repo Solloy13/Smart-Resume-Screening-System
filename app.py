@@ -7,7 +7,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import pdfplumber
 from PIL import Image
-import pytesseract
 from docx import Document as DocxDocument
 from sentence_transformers import util
 
