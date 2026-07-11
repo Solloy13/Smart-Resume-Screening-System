@@ -14,7 +14,8 @@ def setup_nltk():
     resources = {
         "corpora/stopwords": "stopwords",
         "corpora/wordnet": "wordnet",
-        "tokenizers/punkt": "punkt"
+        "tokenizers/punkt": "punkt",
+        "tokenizers/punkt_tab": "punkt_tab"
     }
 
     for resource_path, package_name in resources.items():
