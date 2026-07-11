@@ -1,40 +1,123 @@
 import re
 import nltk
+import streamlit as st
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
 from nltk.tokenize import word_tokenize
 
-# Initialise tools once at module level (efficient — not re-initialised per call)
+
+# ---------------------------------------------------
+# Download required NLTK resources (only once)
+# ---------------------------------------------------
+@st.cache_resource
+def setup_nltk():
+    resources = {
+        "corpora/stopwords": "stopwords",
+        "corpora/wordnet": "wordnet",
+        "tokenizers/punkt": "punkt"
+    }
+
+    for resource_path, package_name in resources.items():
+        try:
+            nltk.data.find(resource_path)
+        except LookupError:
+            nltk.download(package_name, quiet=True)
+
+# Run setup
+setup_nltk()
+
+
+# ---------------------------------------------------
+# Initialise preprocessing tools
+# ---------------------------------------------------
 lemmatizer = WordNetLemmatizer()
-stop_words = set(stopwords.words('english'))
+stop_words = set(stopwords.words("english"))
 
 
+# ---------------------------------------------------
+# Fix merged words from poorly extracted PDF text
+# ---------------------------------------------------
 def fix_merged_words(text: str) -> str:
-    """Fix common PDF extraction errors where words are merged together."""
-    # Insert space before capital letters that follow lowercase (CamelCase splitting)
-    text = re.sub(r'([a-z])([A-Z])', r'\1 \2', text)
-    # Fix words merged with numbers
-    text = re.sub(r'([a-zA-Z])(\d)', r'\1 \2', text)
-    text = re.sub(r'(\d)([a-zA-Z])', r'\1 \2', text)
+    """
+    Fix common PDF extraction issues where words are merged together.
+    """
+
+    # Split camelCase words
+    text = re.sub(r"([a-z])([A-Z])", r"\1 \2", text)
+
+    # Separate letters and numbers
+    text = re.sub(r"([a-zA-Z])(\d)", r"\1 \2", text)
+    text = re.sub(r"(\d)([a-zA-Z])", r"\1 \2", text)
+
     return text
 
 
+# ---------------------------------------------------
+# Resume preprocessing pipeline
+# ---------------------------------------------------
 def clean_text(text: str) -> str:
-    """Full preprocessing pipeline: fix merged words → clean → lowercase
-       → tokenise → remove stopwords → lemmatise → rejoin."""
-    text = fix_merged_words(text)                    # fix garbled PDF text first
+    """
+    Complete preprocessing pipeline.
+
+    Steps:
+    1. Fix merged PDF words
+    2. Convert to lowercase
+    3. Remove URLs
+    4. Remove email addresses
+    5. Remove non-alphabetic characters
+    6. Tokenize
+    7. Remove stopwords
+    8. Lemmatize
+    9. Join tokens back into text
+    """
+
+    if not isinstance(text, str):
+        return ""
+
+    text = fix_merged_words(text)
+
     text = text.lower()
-    text = re.sub(r'http\S+|www\.\S+', ' ', text)   # remove URLs
-    text = re.sub(r'\S+@\S+', ' ', text)             # remove emails
-    text = re.sub(r'[^a-z\s]', ' ', text)            # remove non-alpha
+
+    # Remove URLs
+    text = re.sub(r"http\S+|www\.\S+", " ", text)
+
+    # Remove emails
+    text = re.sub(r"\S+@\S+", " ", text)
+
+    # Remove everything except letters
+    text = re.sub(r"[^a-z\s]", " ", text)
+
+    # Remove extra spaces
+    text = re.sub(r"\s+", " ", text).strip()
+
+    # Tokenize
     tokens = word_tokenize(text)
-    tokens = [w for w in tokens if w not in stop_words and len(w) > 2]
-    tokens = [lemmatizer.lemmatize(w) for w in tokens]
-    return ' '.join(tokens)
+
+    # Remove stopwords and short words
+    tokens = [
+        word for word in tokens
+        if word not in stop_words and len(word) > 2
+    ]
+
+    # Lemmatization
+    tokens = [
+        lemmatizer.lemmatize(word)
+        for word in tokens
+    ]
+
+    return " ".join(tokens)
 
 
-def preprocess_dataframe(bf, text_column='Resume'):
-    """Apply preprocessing to an entire dataframe column."""
-    bf = bf.copy()
-    bf['cleaned_resumes'] = bf[text_column].apply(clean_text)
-    return bf
+# ---------------------------------------------------
+# DataFrame preprocessing
+# ---------------------------------------------------
+def preprocess_dataframe(df, text_column="Resume"):
+    """
+    Apply preprocessing to an entire dataframe.
+    """
+
+    df = df.copy()
+
+    df["cleaned_resumes"] = df[text_column].apply(clean_text)
+
+    return df
