@@ -1,6 +1,6 @@
 # src/matcher.py
 from sentence_transformers import util
-from src.preprocessing import clean_text
+from preprocessing import clean_text
 
 def match_resume(resume_text: str, jd_text: str, model=None) -> float:
     from sentence_transformers import SentenceTransformer
