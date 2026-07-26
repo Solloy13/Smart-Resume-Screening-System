@@ -7,13 +7,12 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import pdfplumber
 from PIL import Image
-import pytesseract
 from docx import Document as DocxDocument
 from sentence_transformers import util
 
 sys.path.insert(0, '.')
-from src.preprocessing import clean_text
-from src.matcher import match_resume
+from preprocessing import clean_text
+from matcher import match_resume
 
 # ─────────────────────────────────────────────
 # Config / thresholds
@@ -57,11 +56,11 @@ sentence_model = load_sentence_model()
 
 @st.cache_resource
 def load_models():
-    with open('models/tfidf_vectorizer.pkl', 'rb') as f:
+    with open('tfidf_vectorizer.pkl', 'rb') as f:
         tfidf = pickle.load(f)
-    with open('models/label_encoder.pkl', 'rb') as f:
+    with open('label_encoder.pkl', 'rb') as f:
         le = pickle.load(f)
-    with open('models/svm.pkl', 'rb') as f:
+    with open('svm.pkl', 'rb') as f:
         clf = pickle.load(f)
     return tfidf, le, clf
 
