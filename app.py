@@ -325,8 +325,8 @@ with tab1:
                 else:
                     st.write('No gaps detected.')
             st.caption(
-                'Note: skill matching here is based on keyword frequency, not a trained '
-                'skills-taxonomy model — treat this as a guide, not a definitive gap analysis.'
+                'Note: skill matching is based on the occurrence of matching keywords in both the resume and the job description '
+                'so, the results should be used as a guide to assist recruiters not as a definitive assessment of a candidate's skill gaps'
             )
 
 
