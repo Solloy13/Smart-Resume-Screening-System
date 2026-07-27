@@ -327,7 +327,7 @@ with tab1:
             st.caption(
                 'Note: skill matching is based on the occurrence of matching keywords in both the resume and the job description '
                 'so, the results should be used as a guide to assist recruiters not as a definitive assessment of '
-                'a candidate's skill gaps'
+                'a candidate's skill gaps.'
             )
 
 
